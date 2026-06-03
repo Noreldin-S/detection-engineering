@@ -1,0 +1,27 @@
+title: Excessive Failed Authentication Attempts
+id: 6f3e1c7a-9b2d-4a51-8e0c-1f7a2b9c4d10
+status: experimental
+description: >
+  Detects a high number of failed logons for a single account within a short
+  window (Windows Security Event ID 4625), indicating password brute-forcing
+  or password spraying against that account.
+references:
+  - https://attack.mitre.org/techniques/T1110/
+author: Noreldin Saad
+date: 2026/06/02
+tags:
+  - attack.credential_access
+  - attack.t1110
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4625
+  timeframe: 5m
+  condition: selection | count() by TargetUserName > 10
+falsepositives:
+  - Users repeatedly mistyping their password
+  - Service accounts or scripts running with stale credentials
+  - Account lockout storms after a password change
+level: medium

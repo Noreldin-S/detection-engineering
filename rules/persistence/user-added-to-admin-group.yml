@@ -1,0 +1,28 @@
+title: User Added to Local Administrators Group
+id: d4e9a2f1-7b36-4c58-8e92-5a1c3f6b9d24
+status: experimental
+description: >
+  A member was added to the local Administrators group (Windows Security
+  Event ID 4732). Adversaries add accounts to privileged groups to establish
+  persistence and escalate access.
+references:
+  - https://attack.mitre.org/techniques/T1098/
+  - https://attack.mitre.org/techniques/T1136/001/
+author: Noreldin Saad
+date: 2026/06/02
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4732
+    TargetUserName: 'Administrators'
+  condition: selection
+falsepositives:
+  - Legitimate, approved changes to administrative group membership
+  - Note: group name may differ on non-English Windows builds
+level: medium
