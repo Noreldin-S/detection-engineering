@@ -1,5 +1,7 @@
 # Detection Engineering
 
+[![Validate Sigma Rules](https://github.com/Noreldin-S/detection-engineering/actions/workflows/sigma-lint.yml/badge.svg)](https://github.com/Noreldin-S/detection-engineering/actions/workflows/sigma-lint.yml)
+
 Methodology notes and example [Sigma](https://github.com/SigmaHQ/sigma) detection rules I maintain while building **[Sablewatch](https://sablewatch.com)** — an autonomous Managed Detection & Response (MDR) platform — and sharpening my detection-engineering practice.
 
 > [!NOTE]
@@ -15,12 +17,19 @@ Good detections are precise, explainable, and tied to real adversary behavior �
 
 ## Rules
 
-| Rule | Technique | Tactic | Data source |
-|------|-----------|--------|-------------|
-| [Excessive failed logins](rules/credential-access/excessive-failed-logins.yml) | [T1110](https://attack.mitre.org/techniques/T1110/) — Brute Force | Credential Access | Windows Security |
-| [Security event log cleared](rules/defense-evasion/windows-security-log-cleared.yml) | [T1070.001](https://attack.mitre.org/techniques/T1070/001/) — Clear Windows Event Logs | Defense Evasion | Windows Security |
-| [Encoded PowerShell command](rules/execution/powershell-encoded-command.yml) | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) — PowerShell | Execution | Process Creation |
-| [User added to admin group](rules/persistence/user-added-to-admin-group.yml) | [T1098](https://attack.mitre.org/techniques/T1098/) — Account Manipulation | Persistence | Windows Security |
+Nine rules across seven ATT&CK tactics — full matrix in **[ATTACK-COVERAGE.md](ATTACK-COVERAGE.md)**.
+
+| Rule | Technique | Tactic |
+|------|-----------|--------|
+| [Excessive failed logins](rules/credential-access/excessive-failed-logins.yml) | [T1110](https://attack.mitre.org/techniques/T1110/) — Brute Force | Credential Access |
+| [LSASS memory access](rules/credential-access/lsass-memory-access.yml) | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) — LSASS Memory | Credential Access |
+| [Active Directory recon](rules/discovery/active-directory-recon.yml) | [T1087.002](https://attack.mitre.org/techniques/T1087/002/) — Account Discovery | Discovery |
+| [Encoded PowerShell command](rules/execution/powershell-encoded-command.yml) | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) — PowerShell | Execution |
+| [Disable Windows Defender](rules/defense-evasion/disable-windows-defender.yml) | [T1562.001](https://attack.mitre.org/techniques/T1562/001/) — Impair Defenses | Defense Evasion |
+| [Security event log cleared](rules/defense-evasion/windows-security-log-cleared.yml) | [T1070.001](https://attack.mitre.org/techniques/T1070/001/) — Clear Windows Event Logs | Defense Evasion |
+| [User added to admin group](rules/persistence/user-added-to-admin-group.yml) | [T1098](https://attack.mitre.org/techniques/T1098/) — Account Manipulation | Persistence |
+| [Scheduled task created](rules/persistence/scheduled-task-created.yml) | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) — Scheduled Task | Persistence |
+| [Suspicious service installed](rules/lateral-movement/suspicious-service-installed.yml) | [T1543.003](https://attack.mitre.org/techniques/T1543/003/) — Create/Modify Service | Lateral Movement |
 
 ## Detection lifecycle
 
@@ -32,11 +41,15 @@ Good detections are precise, explainable, and tied to real adversary behavior �
 
 ## Validate
 
-These are standard Sigma — lint or convert them with [sigma-cli](https://github.com/SigmaHQ/sigma-cli):
+Every rule is linted in CI with [sigma-cli](https://github.com/SigmaHQ/sigma-cli) (`sigma check`). Run it yourself:
 
 ```bash
 pip install sigma-cli
 sigma check rules/
+
+# convert a rule to your SIEM (e.g. Splunk):
+sigma plugin install splunk
+sigma convert -t splunk -p splunk_windows rules/execution/powershell-encoded-command.yml
 ```
 
 ---

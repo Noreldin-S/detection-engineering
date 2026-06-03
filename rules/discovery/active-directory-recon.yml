@@ -1,0 +1,30 @@
+title: Active Directory Reconnaissance Commands
+id: 7c2a9e41-3d58-4b6f-9a17-8e4c2f1b6d09
+status: experimental
+description: >
+  Detects built-in commands frequently used to enumerate Active Directory
+  privileged groups and domain trusts during the discovery phase, often a
+  precursor to privilege escalation or lateral movement.
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+  - https://attack.mitre.org/techniques/T1482/
+author: Noreldin Saad
+date: 2026/06/02
+tags:
+  - attack.discovery
+  - attack.t1087.002
+  - attack.t1482
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+      - 'net group "Domain Admins"'
+      - 'net group "Enterprise Admins"'
+      - 'nltest /domain_trusts'
+      - 'nltest /dclist'
+  condition: selection
+falsepositives:
+  - Administrators or auditing scripts enumerating Active Directory
+level: medium

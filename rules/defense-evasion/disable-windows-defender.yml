@@ -1,0 +1,26 @@
+title: Windows Defender Real-Time Protection Disabled
+id: 3e5c1a89-7b62-4d40-9f28-6c4b2a8e1d73
+status: experimental
+description: >
+  Detects attempts to disable Microsoft Defender real-time monitoring via
+  PowerShell (Set-MpPreference -DisableRealtimeMonitoring), a common
+  defense-evasion step before deploying further tooling.
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+author: Noreldin Saad
+date: 2026/06/02
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'Set-MpPreference'
+      - 'DisableRealtimeMonitoring'
+  condition: selection
+falsepositives:
+  - Administrators temporarily disabling AV for legitimate troubleshooting
+level: high

@@ -1,0 +1,35 @@
+title: Suspicious Windows Service Installed
+id: 5f1b8c63-2e47-4a92-bb74-3d9c6f2a8e15
+status: experimental
+description: >
+  A new Windows service was installed (System Event ID 7045) with an image
+  path pointing to a shell, script host, or temporary location — a pattern
+  seen with PsExec-style lateral movement and service-based persistence.
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+  - https://attack.mitre.org/techniques/T1021/002/
+author: Noreldin Saad
+date: 2026/06/02
+tags:
+  - attack.persistence
+  - attack.lateral-movement
+  - attack.t1543.003
+  - attack.t1021.002
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 7045
+  suspicious:
+    ImagePath|contains:
+      - 'cmd.exe /c'
+      - 'powershell'
+      - '\Temp\'
+      - '\Users\Public\'
+      - ' -enc '
+      - 'rundll32'
+  condition: selection and suspicious
+falsepositives:
+  - Some legitimate software installs services from temporary paths
+level: high

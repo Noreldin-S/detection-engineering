@@ -1,16 +1,14 @@
-title: Excessive Failed Authentication Attempts
-id: 6f3e1c7a-9b2d-4a51-8e0c-1f7a2b9c4d10
+title: Failed Windows Logon
+name: windows_failed_logon
+id: 8a1f4b2c-6d39-4e57-9b08-2c5e7a1f3d64
 status: experimental
-description: >
-  Detects a high number of failed logons for a single account within a short
-  window (Windows Security Event ID 4625), indicating password brute-forcing
-  or password spraying against that account.
+description: Base event for failed Windows logons (Event ID 4625); referenced by correlation rules.
 references:
   - https://attack.mitre.org/techniques/T1110/
 author: Noreldin Saad
 date: 2026/06/02
 tags:
-  - attack.credential_access
+  - attack.credential-access
   - attack.t1110
 logsource:
   product: windows
@@ -18,8 +16,33 @@ logsource:
 detection:
   selection:
     EventID: 4625
-  timeframe: 5m
-  condition: selection | count() by TargetUserName > 10
+  condition: selection
+falsepositives:
+  - Users mistyping their password
+level: informational
+---
+title: Excessive Failed Authentication Attempts
+id: 6f3e1c7a-9b2d-4a51-8e0c-1f7a2b9c4d10
+status: experimental
+description: >
+  Detects 10 or more failed logons for a single account within 5 minutes,
+  indicating password brute-forcing or password spraying against that account.
+references:
+  - https://attack.mitre.org/techniques/T1110/
+author: Noreldin Saad
+date: 2026/06/02
+correlation:
+  type: event_count
+  rules:
+    - windows_failed_logon
+  group-by:
+    - TargetUserName
+  timespan: 5m
+  condition:
+    gte: 10
+tags:
+  - attack.credential-access
+  - attack.t1110
 falsepositives:
   - Users repeatedly mistyping their password
   - Service accounts or scripts running with stale credentials
