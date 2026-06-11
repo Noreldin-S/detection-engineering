@@ -17,12 +17,13 @@ Good detections are precise, explainable, and tied to real adversary behavior �
 
 ## Rules
 
-Nine rules across seven ATT&CK tactics — full matrix in **[ATTACK-COVERAGE.md](ATTACK-COVERAGE.md)**.
+Ten rules across seven ATT&CK tactics — full matrix in **[ATTACK-COVERAGE.md](ATTACK-COVERAGE.md)**.
 
 | Rule | Technique | Tactic |
 |------|-----------|--------|
 | [Excessive failed logins](rules/credential-access/excessive-failed-logins.yml) | [T1110](https://attack.mitre.org/techniques/T1110/) — Brute Force | Credential Access |
 | [LSASS memory access](rules/credential-access/lsass-memory-access.yml) | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) — LSASS Memory | Credential Access |
+| [Kerberoasting](rules/credential-access/kerberoasting.yml) | [T1558.003](https://attack.mitre.org/techniques/T1558/003/) — Kerberoasting | Credential Access |
 | [Active Directory recon](rules/discovery/active-directory-recon.yml) | [T1087.002](https://attack.mitre.org/techniques/T1087/002/) — Account Discovery | Discovery |
 | [Encoded PowerShell command](rules/execution/powershell-encoded-command.yml) | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) — PowerShell | Execution |
 | [Disable Windows Defender](rules/defense-evasion/disable-windows-defender.yml) | [T1562.001](https://attack.mitre.org/techniques/T1562/001/) — Impair Defenses | Defense Evasion |

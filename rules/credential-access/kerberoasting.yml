@@ -1,0 +1,97 @@
+title: Kerberoasting — RC4 Service Ticket Requested
+id: 08aac847-cf86-4d8a-9b92-49f7b952899b
+status: experimental
+description: >
+  Detects a Kerberos service ticket (TGS) requested with RC4-HMAC encryption
+  (type 0x17) for a user service account. Attackers downgrade to RC4 so the
+  service account's password-derived key can be cracked offline (Kerberoasting) —
+  RC4 keys are the account's NTLM hash, which cracks far faster than AES. In a
+  domain where accounts support AES, an RC4 TGS request for a user SPN is
+  anomalous. Excludes computer accounts and krbtgt, which dominate normal 4769
+  volume and are not roasting targets.
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+author: Noreldin Saad
+date: 2026/06/11
+tags:
+  - attack.credential-access
+  - attack.t1558.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+    TicketOptions: '0x40810000'
+  filter_computer_accounts:
+    ServiceName|endswith: '$'
+  filter_krbtgt:
+    ServiceName: 'krbtgt'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Legacy service accounts or appliances configured without AES that legitimately request RC4 — baseline and allow-list their ServiceName
+  - Clients still negotiating RC4 during an AES migration
+level: medium
+---
+title: Kerberos Service Ticket Requested
+name: kerberos_tgs_requested
+id: 440dc0a7-dc8f-4e2e-9962-a0e0ab6081fe
+status: experimental
+description: >
+  Base event for successful Kerberos TGS requests (Event ID 4769) targeting
+  user service accounts. Excludes computer accounts and krbtgt. Referenced by
+  correlation rules; not actionable on its own.
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+author: Noreldin Saad
+date: 2026/06/11
+tags:
+  - attack.credential-access
+  - attack.t1558.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    Status: '0x0'
+  filter_computer_accounts:
+    ServiceName|endswith: '$'
+  filter_krbtgt:
+    ServiceName: 'krbtgt'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Normal service usage; only meaningful once aggregated by the correlation rule
+level: informational
+---
+title: Kerberoasting — Many Distinct Service Tickets From One Account
+id: ddd6729c-67bb-4763-8898-6e53e1587591
+status: experimental
+description: >
+  Detects a single account requesting service tickets for an unusually large
+  number of distinct user SPNs within an hour — the signature of a Kerberoasting
+  sweep (GetUserSPNs / Rubeus / Invoke-Kerberoast). Counts distinct ServiceName
+  values, so it fires regardless of the requested encryption type and still
+  catches an attacker who requests AES to evade the RC4 signature rule.
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+author: Noreldin Saad
+date: 2026/06/11
+correlation:
+  type: value_count
+  rules:
+    - kerberos_tgs_requested
+  group-by:
+    - TargetUserName
+  timespan: 1h
+  condition:
+    gte: 10
+    field: ServiceName
+tags:
+  - attack.credential-access
+  - attack.t1558.003
+falsepositives:
+  - SPN-enumeration and AD audit tools (PingCastle, BloodHound/SharpHound collectors) — allow-list their service account
+  - Backup or monitoring systems that legitimately authenticate to many services
+level: high
